@@ -74,6 +74,150 @@ body > * {
   border-radius: 2px;
 }
 
+/*
+ * Aurora: three blurred colour fields drifting slowly behind the top of every
+ * page. Fixed to the document top (absolute, not fixed) so it scrolls away
+ * with the header instead of tinting long posts.
+ */
+.aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46rem;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent);
+  mask-image: linear-gradient(to bottom, black 30%, transparent);
+}
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.22;
+  will-change: transform;
+}
+
+.aurora-a {
+  width: 38rem;
+  height: 24rem;
+  top: -10rem;
+  left: -6rem;
+  background: #3b82f6;
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+
+.aurora-b {
+  width: 30rem;
+  height: 22rem;
+  top: -6rem;
+  right: -4rem;
+  background: #a855f7;
+  opacity: 0.16;
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+
+.aurora-c {
+  width: 26rem;
+  height: 16rem;
+  top: 8rem;
+  left: 38%;
+  background: #f472b6;
+  opacity: 0.09;
+  animation: drift-c 38s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(18rem, 6rem) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-16rem, 8rem) scale(0.9);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(-10rem, -4rem) scale(1.3);
+  }
+}
+
+/* Homepage wordmark. */
+.wordmark {
+  font-family: 'Recursive', ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: 'MONO' 0, 'CASL' 0.4, 'wght' 750, 'slnt' 0;
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #fafafa;
+}
+
+/*
+ * Year numerals in the writing index gutter. Solid, not outlined:
+ * -webkit-text-stroke traces Recursive's overlapping variable-font contours,
+ * which draws stray slashes through the 0 and 4.
+ */
+.year {
+  font-family: 'Recursive', ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: 'MONO' 0, 'CASL' 0.4, 'wght' 700, 'slnt' 0;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #3f3f46;
+  letter-spacing: -0.02em;
+}
+
+/* Writing index rows: on hover the title goes casual + slanted. */
+.post-title {
+  transition:
+    font-variation-settings 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 200ms;
+}
+
+.post-row a:hover .post-title,
+.post-row a:focus-visible .post-title {
+  font-variation-settings: 'MONO' 0, 'CASL' 1, 'wght' 650, 'slnt' -9;
+  color: #93c5fd;
+}
+
+.post-arrow {
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  transition:
+    opacity 200ms,
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.post-row a:hover .post-arrow,
+.post-row a:focus-visible .post-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* Thin reading-progress bar on post pages. */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, #3b82f6, #a855f7, #f472b6);
+  z-index: 50;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob {
+    animation: none;
+  }
+  .post-title,
+  .post-arrow {
+    transition: none;
+  }
+}
+
 /* Small uppercase mono labels used for section headers. */
 .label {
   font-family: 'Recursive', ui-monospace, monospace;

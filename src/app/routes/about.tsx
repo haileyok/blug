@@ -21,14 +21,10 @@ export const meta: MetaFunction = ({matches}) => {
 export default function About() {
   return (
     <div className="container mx-auto pt-12 md:pt-20 pb-24">
-      <section className="mb-16 md:mb-20 flex flex-col gap-5">
+      <section className="mb-12 md:mb-16">
         <h1 className="font-display text-4xl md:text-5xl text-950 leading-[1.05]">
           About<span className="text-600">.</span>
         </h1>
-        <p className="text-lg leading-relaxed text-900 max-w-prose">
-          Just a person interested in engineering, safety tooling, AT Protocol,
-          and agentic systems. Sometimes I write about it here.
-        </p>
       </section>
 
       <Section label="Work">
@@ -36,19 +32,13 @@ export default function About() {
           company="Discord"
           href="https://discord.com"
           role="Safety Engineering"
-          period="Feb 2026 — Present"
-        />
-        <WorkItem
-          company="Attie.ai (Bluesky)"
-          href="https://attie.ai"
-          role="Exploration, Agentic Product Engineering"
-          period="Jan 2026 — Feb 2026"
+          period="2026"
         />
         <WorkItem
           company="Bluesky"
           href="https://bsky.social"
           role="Safety Engineering, Product (React Native)"
-          period="Jan 2024 — Dec 2025"
+          period="2024 — 2025"
         />
       </Section>
 
@@ -57,7 +47,7 @@ export default function About() {
           company="ROOST"
           href="https://roost.tools"
           role="Technical Design Committee"
-          period="Dec 2025 — Present"
+          period="2025 — Present"
         />
       </Section>
 
@@ -121,7 +111,7 @@ function WorkItem({
 }: {
   company: string
   href: string
-  role: string
+  role?: string
   period: string
 }) {
   return (
@@ -133,8 +123,12 @@ function WorkItem({
         className="font-display text-lg text-950 group-hover:text-600 transition-colors shrink-0">
         {company}
       </a>
-      <span className="text-400 hidden sm:inline">·</span>
-      <span className="text-900">{role}</span>
+      {role ? (
+        <>
+          <span className="text-400 hidden sm:inline">·</span>
+          <span className="text-900">{role}</span>
+        </>
+      ) : null}
       <span className="text-500 text-xs font-mono uppercase tracking-wider sm:ml-auto shrink-0">
         {period}
       </span>
