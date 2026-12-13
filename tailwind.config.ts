@@ -5,13 +5,15 @@ export default {
   theme: {
     container: {
       padding: '1.5rem',
+      // Full width (minus padding) until 850px, then capped. Don't add
+      // percentage breakpoints here: they compile to `@media (min-width:
+      // 100%)`, which is invalid and fails Vite's CSS minifier at build time.
       screens: {
-        sm: '100%',
-        md: '100%',
         lg: '850px',
       },
     },
     borderWidth: {
+      DEFAULT: '1px',
       0: '0',
       1: '1px',
       2: '2px',

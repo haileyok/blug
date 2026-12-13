@@ -5,8 +5,8 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLoaderData,
   useLocation,
+  useRouteLoaderData,
   useRouteError,
 } from '@remix-run/react'
 import {json, LinksFunction, MetaFunction} from '@remix-run/node'
@@ -37,13 +37,20 @@ export const loader = async () => {
     // rkey for the tag.
     getPublication().catch(() => null),
   ])
-  return json({profile, publication})
+  // `meta` also runs in the browser, where `process` does not exist, so the
+  // env-derived values it needs are resolved here and shipped as loader data.
+  return json({
+    profile,
+    publication,
+    did: process.env.ATP_DID ?? null,
+    publicationRkey:
+      publication?.rkey || process.env.ATP_PUBLICATION_RKEY || 'self',
+  })
 }
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
-  const did = process.env.ATP_DID
-  const rkey =
-    data?.publication?.rkey || process.env.ATP_PUBLICATION_RKEY || 'self'
+  const did = data?.did
+  const rkey = data?.publicationRkey || 'self'
   return did
     ? [
         {
@@ -56,9 +63,12 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 }
 
 export function Layout({children}: {children: React.ReactNode}) {
-  const {profile} = useLoaderData<{
+  // useRouteLoaderData, not useLoaderData: Layout also wraps the root
+  // ErrorBoundary, where the loader may not have produced data.
+  const data = useRouteLoaderData<{
     profile: AppBskyActorDefs.ProfileViewDetailed
-  }>()
+  }>('root')
+  const profile = data?.profile
   const location = useLocation()
 
   const isOn = (path: string) =>
@@ -67,7 +77,7 @@ export function Layout({children}: {children: React.ReactNode}) {
       : location.pathname.startsWith(path)
 
   return (
-    <html lang="en">
+    <html lang="en" id="top">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -76,9 +86,14 @@ export function Layout({children}: {children: React.ReactNode}) {
         <script async src="https://embed.bsky.app/static/embed.js" />
       </head>
       <body className="flex flex-col min-h-screen justify-between bg-0 text-900 antialiased font-sans">
+        <div aria-hidden="true" className="aurora">
+          <span className="aurora-blob aurora-a" />
+          <span className="aurora-blob aurora-b" />
+          <span className="aurora-blob aurora-c" />
+        </div>
         <div>
           <header className="mx-auto max-w-7xl pt-6 px-6">
-            <div className="flex items-center justify-between gap-4 border-b border-100 pb-5">
+            <div className="flex items-center justify-between gap-4 pb-5">
               <a href="/" className="flex items-center gap-3 group">
                 {profile ? (
                   <img
@@ -89,9 +104,11 @@ export function Layout({children}: {children: React.ReactNode}) {
                 ) : (
                   <div className="w-11 h-11 bg-100 rounded-full" />
                 )}
-                <span className="font-display text-xl text-950 hidden sm:inline">
-                  hailey<span className="text-600">.</span>
-                </span>
+                {location.pathname !== '/' ? (
+                  <span className="font-display text-xl text-950 hidden sm:inline">
+                    hailey<span className="text-600">.</span>
+                  </span>
+                ) : null}
               </a>
               <nav className="flex items-center gap-1 sm:gap-2">
                 <NavLink href="/" selected={isOn('/') && location.pathname === '/'}>
@@ -113,12 +130,16 @@ export function Layout({children}: {children: React.ReactNode}) {
           </header>
           <main>{children}</main>
         </div>
-        <footer className="mx-auto max-w-7xl w-full px-6 pb-6 pt-12">
-          <div className="border-t border-100 pt-5 flex items-center justify-between text-sm">
-            <span className="label">Made on AT Protocol</span>
+        <footer className="mx-auto max-w-7xl w-full px-6 pb-8 pt-16">
+          <div className="border-t border-100 pt-5 flex items-center justify-between gap-4 font-mono text-xs">
+            <a
+              href="#top"
+              className="text-500 hover:text-600 transition-colors">
+              ↑ top
+            </a>
             <a
               href="https://github.com/haileyok/blug"
-              className="text-500 hover:text-600 transition-colors font-mono text-xs">
+              className="text-500 hover:text-600 transition-colors">
               source ↗
             </a>
           </div>
@@ -166,35 +187,25 @@ export function ErrorBoundary() {
   const error = useRouteError()
   console.error(error)
 
+  // Layout already supplies <html>/<head>/<body>; only render the content.
   return (
-    <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <Meta />
-        <Links />
-      </head>
-      <body className="bg-0 text-900 antialiased font-sans">
-        <div className="container mx-auto pt-10 md:pt-20 pb-20 text-center">
-          <p className="label mb-6">Error</p>
-          <h1 className="font-display text-5xl md:text-7xl text-950">
-            Something broke.
-          </h1>
-          <div className="p-10 flex justify-center">
-            <img
-              src="/monkey.jpg"
-              alt="Monkey muppet meme image"
-              className="rounded-lg shadow-2xl shadow-black/40 max-w-sm"
-            />
-          </div>
-          <a
-            href="/"
-            className="inline-block font-mono text-xs text-600 hover:text-700 transition-colors">
-            ← back to writing
-          </a>
-        </div>
-        <Scripts />
-      </body>
-    </html>
+    <div className="container mx-auto pt-10 md:pt-20 pb-20 text-center">
+      <p className="label mb-6">Error</p>
+      <h1 className="font-display text-5xl md:text-7xl text-950">
+        Something broke.
+      </h1>
+      <div className="p-10 flex justify-center">
+        <img
+          src="/monkey.jpg"
+          alt="Monkey muppet meme image"
+          className="rounded-lg shadow-2xl shadow-black/40 max-w-sm"
+        />
+      </div>
+      <a
+        href="/"
+        className="inline-block font-mono text-xs text-600 hover:text-700 transition-colors">
+        ← back to writing
+      </a>
+    </div>
   )
 }
