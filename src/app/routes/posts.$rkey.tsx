@@ -25,6 +25,7 @@ import {
 import {getDid} from 'src/atproto/getDid'
 import {useEffect, useRef} from 'react'
 import {Link} from '../components/link'
+import {ReadProgress} from '../components/read-progress'
 
 export const loader = async ({params}: LoaderFunctionArgs) => {
   const {rkey} = params
@@ -170,6 +171,7 @@ export default function Posts() {
 
   return (
     <article className="container mx-auto pt-12 md:pt-20 pb-24">
+      <ReadProgress />
       <header className="flex flex-col gap-5 mb-12 md:mb-16 max-w-prose">
         <a
           href="/"
@@ -189,6 +191,7 @@ export default function Posts() {
               year: 'numeric',
               month: 'long',
               day: 'numeric',
+              timeZone: 'UTC',
             })}
           </time>
         </div>
